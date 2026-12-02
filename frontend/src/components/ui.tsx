@@ -85,13 +85,23 @@ export function ConfidenceBar({
   label,
   value,
   emphasis = false,
+  color = 'leaf',
 }: {
   label: string;
   value: number;
   emphasis?: boolean;
+  /** Tomato for a disease: a full green bar must never read as "good news". */
+  color?: 'leaf' | 'tomato';
 }) {
   const percent = Math.round(value * 100);
-  const tone = emphasis ? 'bg-leaf-600 dark:bg-leaf-300' : 'bg-leaf-300 dark:bg-leaf-500/70';
+  const tone =
+    color === 'tomato'
+      ? emphasis
+        ? 'bg-tomato-500 dark:bg-tomato-400'
+        : 'bg-tomato-300 dark:bg-tomato-500/70'
+      : emphasis
+        ? 'bg-leaf-600 dark:bg-leaf-300'
+        : 'bg-leaf-300 dark:bg-leaf-500/70';
 
   return (
     <div>
@@ -126,6 +136,18 @@ export function ConfidenceBar({
           style={{ width: `${Math.max(percent, 2)}%` }}
         />
       </div>
+    </div>
+  );
+}
+
+/** The big serif heading at the top of a tab. */
+export function PageTitle({ children, sub }: { children: ReactNode; sub?: ReactNode }) {
+  return (
+    <div className="px-1 pb-1 pt-2">
+      <h1 className="text-[1.75rem] font-semibold leading-tight text-ink-900 dark:text-white">
+        {children}
+      </h1>
+      {sub && <p className="mt-1 text-base text-ink-600 dark:text-ink-300">{sub}</p>}
     </div>
   );
 }

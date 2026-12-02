@@ -23,6 +23,9 @@ thinks it is looking at. It no longer routes anything.
 
 from __future__ import annotations
 
+from functools import lru_cache
+from pathlib import Path
+
 import numpy as np
 from PIL.Image import Image
 
@@ -31,8 +34,17 @@ from .prompts import CROP_OTHER, CROP_PROMPTS, VIEW_HARVEST, VIEW_LEAF, VIEW_PLA
 
 __all__ = [
     "CROP_OTHER", "VIEW_HARVEST", "VIEW_LEAF", "VIEW_PLANT",
-    "classify_view", "identify_crop",
+    "classify_view", "identify_crop", "identify_crop_by_prompt",
 ]
+
+HEAD_FILE = Path(__file__).parent / "weights" / "crop_head.npz"
+
+# How much of the answer comes from the trained head versus the prompts.
+# They fail differently - the head knows what these crops look like in
+# photographs, the prompts generalise to views the training set happened to
+# miss - so the two are blended rather than switched between. Tuned by
+# scripts/evaluate.py against the real labelled sets.
+HEAD_WEIGHT = 0.7
 
 
 def _pooled_scores(image: Image, groups: dict[str, list[str]]) -> list[tuple[str, float]]:
@@ -61,13 +73,44 @@ def _pooled_scores(image: Image, groups: dict[str, list[str]]) -> list[tuple[str
     return scored
 
 
+@lru_cache(maxsize=1)
+def _head():
+    """The trained crop head, or None if this checkout has no weights."""
+    if not HEAD_FILE.exists():
+        return None
+    blob = np.load(HEAD_FILE, allow_pickle=True)
+    return blob["weights"], blob["bias"], [str(x) for x in blob["labels"]]
+
+
+def identify_crop_by_prompt(image: Image) -> list[tuple[str, float]]:
+    """Prompt-only identification; the fallback when no head is trained."""
+    return _pooled_scores(image, CROP_PROMPTS)
+
+
 def identify_crop(image: Image) -> list[tuple[str, float]]:
     """Which curated crop is this? (plants.json ids, best first)
 
     CROP_OTHER may win, meaning "a plant, but not one of ours" - the caller
     should then fall back to the 7806-species model.
     """
-    return _pooled_scores(image, CROP_PROMPTS)
+    head = _head()
+    if head is None:
+        return identify_crop_by_prompt(image)
+
+    weights, bias, labels = head
+    head_probabilities = _softmax(_image_vector(image) @ weights + bias)
+
+    prompted = dict(identify_crop_by_prompt(image))
+    prompt_probabilities = np.array(
+        [prompted.get(label, 1e-9) for label in labels], dtype=np.float64
+    )
+
+    blended = head_probabilities**HEAD_WEIGHT * prompt_probabilities ** (1 - HEAD_WEIGHT)
+    blended /= blended.sum()
+
+    scored = [(label, float(p)) for label, p in zip(labels, blended)]
+    scored.sort(key=lambda item: item[1], reverse=True)
+    return scored
 
 
 def classify_view(image: Image) -> tuple[str, float]:

@@ -62,7 +62,20 @@ def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--garden", type=Path, help="directory of the owner's labelled photos")
     parser.add_argument("--produce", type=Path, help="directory of harvested-produce photos")
+    parser.add_argument("--prompts-only", action="store_true",
+                        help="ignore the trained crop head, to compare against it")
+    parser.add_argument("--head-weight", type=float,
+                        help="override the head/prompt blend, for tuning")
     args = parser.parse_args()
+
+    from app.vision import crops
+
+    if args.prompts_only:
+        crops.identify_crop = crops.identify_crop_by_prompt
+        print("(prompts only - trained head ignored)")
+    elif args.head_weight is not None:
+        crops.HEAD_WEIGHT = args.head_weight
+        print(f"(head weight {args.head_weight})")
 
     overall_correct = overall_total = 0
 
