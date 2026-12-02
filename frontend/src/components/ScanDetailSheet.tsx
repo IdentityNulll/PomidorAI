@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { Loader2, X } from 'lucide-react';
+import { Loader2, MessageCircle, X } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import { getScan, scanImageUrl } from '../lib/api';
 import type { ScanDetail } from '../types';
 import { ResultView } from './ResultView';
+import { ChatSheet } from './ChatSheet';
+import { Button } from './ui';
 
 export function ScanDetailSheet({
   scanId,
@@ -14,6 +16,7 @@ export function ScanDetailSheet({
 }) {
   const [scan, setScan] = useState<ScanDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [chatting, setChatting] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -42,9 +45,9 @@ export function ScanDetailSheet({
       aria-label={uz.historyTitle}
       className="fixed inset-0 z-50 flex flex-col bg-ink-50 dark:bg-night-900"
     >
-      <header className="flex items-center justify-between gap-3 border-b border-ink-100 bg-white px-4 py-3 dark:border-night-700 dark:bg-night-800">
+      <header className="flex items-center justify-between gap-3 border-b border-ink-200/70 bg-paper px-4 py-3 dark:border-night-700 dark:bg-night-800">
         <h2 className="truncate text-lg font-bold text-ink-900 dark:text-white">
-          {scan ? scan.plant.commonName : uz.loading}
+          {scan ? scan.plant.commonName || scan.plant.scientificName : uz.loading}
         </h2>
         <button
           onClick={onClose}
@@ -70,7 +73,29 @@ export function ScanDetailSheet({
               <Loader2 className="h-8 w-8 animate-spin text-leaf-600" aria-label={uz.loading} />
             </div>
           )}
-          {scan && <ResultView scan={scan} imageUrl={scanImageUrl(scan.id)} />}
+          {scan && (
+            <ResultView
+              scan={scan}
+              imageUrl={scanImageUrl(scan.id)}
+              actions={
+                <Button
+                  variant="accent"
+                  block
+                  icon={<MessageCircle className="h-5 w-5" />}
+                  onClick={() => setChatting(true)}
+                >
+                  {uz.chatOpen}
+                </Button>
+              }
+            />
+          )}
+          {scan && chatting && (
+            <ChatSheet
+              scanId={scan.id}
+              plantName={scan.plant.commonName || scan.plant.scientificName}
+              onClose={() => setChatting(false)}
+            />
+          )}
         </div>
       </div>
     </div>

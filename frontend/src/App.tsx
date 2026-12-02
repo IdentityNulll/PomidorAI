@@ -3,6 +3,7 @@ import { WifiOff } from 'lucide-react';
 import { uz } from './i18n/uz';
 import { useOnline } from './hooks/useOnline';
 import { AboutScreen } from './components/AboutScreen';
+import { ChatScreen } from './components/ChatScreen';
 import { HistoryScreen } from './components/HistoryScreen';
 import { ScanScreen } from './components/ScanScreen';
 import { BottomNav, TopNav } from './components/Navigation';
@@ -13,16 +14,29 @@ export default function App() {
   const [tab, setTab] = useState<Tab>('scan');
   const [historyKey, setHistoryKey] = useState(0);
   const online = useOnline();
+  const chat = tab === 'chat';
 
   return (
-    <div className="flex min-h-[100dvh] flex-col bg-ink-50 dark:bg-night-900">
-      <header className="sticky top-0 z-30 border-b border-ink-100 bg-white/95 backdrop-blur dark:border-night-700 dark:bg-night-800/95">
+    // The chat tab is a fixed-height column (messages scroll, the composer
+    // stays put); every other tab scrolls the page as normal.
+    <div
+      className={[
+        'flex flex-col bg-ink-50 dark:bg-night-900',
+        chat ? 'h-[100dvh] overflow-hidden' : 'min-h-[100dvh]',
+      ].join(' ')}
+    >
+      <header className="sticky top-0 z-30 border-b border-ink-200/70 bg-paper/95 backdrop-blur dark:border-night-700 dark:bg-night-800/95">
         <div className="mx-auto flex w-full max-w-3xl items-center justify-between gap-3 px-4 py-3">
           <div className="flex min-w-0 items-center gap-2.5">
-            <Logo className="h-8 w-8 shrink-0" />
-            <span className="truncate text-lg font-bold tracking-tight text-ink-900 dark:text-white">
-              {uz.appName}
-            </span>
+            <Logo className="h-9 w-9 shrink-0" />
+            <div className="min-w-0 leading-tight">
+              <span className="font-display block truncate text-xl font-semibold text-ink-900 dark:text-white">
+                {uz.appName}
+              </span>
+              <span data-chrome className="block truncate text-xs text-ink-500 dark:text-ink-400">
+                {uz.appTagline}
+              </span>
+            </div>
           </div>
           <TopNav active={tab} onChange={setTab} />
         </div>
@@ -39,10 +53,21 @@ export default function App() {
         </p>
       )}
 
+      {chat ? (
+        <main className="flex min-h-0 flex-1 flex-col">
+          <ChatScreen />
+        </main>
+      ) : (
       <main className="flex-1 px-4 py-4">
         <div className="mx-auto w-full max-w-3xl">
           {tab === 'scan' && (
-            <ScanScreen online={online} onSaved={() => setHistoryKey((key) => key + 1)} />
+            <ScanScreen
+              online={online}
+              reloadKey={historyKey}
+              onSaved={() => setHistoryKey((key) => key + 1)}
+              onOpenChat={() => setTab('chat')}
+              onOpenHistory={() => setTab('history')}
+            />
           )}
           {tab === 'history' && (
             <HistoryScreen reloadKey={historyKey} onStartScan={() => setTab('scan')} />
@@ -50,6 +75,7 @@ export default function App() {
           {tab === 'about' && <AboutScreen />}
         </div>
       </main>
+      )}
 
       <BottomNav active={tab} onChange={setTab} />
     </div>

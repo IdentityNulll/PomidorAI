@@ -174,7 +174,7 @@ function HistoryRow({
   const health = scan.health.predictions[0];
 
   return (
-    <div className="flex items-center gap-3 rounded-3xl border border-ink-100 bg-white p-3 dark:border-night-700 dark:bg-night-800">
+    <div className="flex items-center gap-3 rounded-3xl border border-ink-200/70 bg-paper p-3 shadow-soft dark:border-night-700 dark:bg-night-800">
       <button
         onClick={onOpen}
         className="flex min-w-0 flex-1 items-center gap-3 rounded-2xl text-left focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-leaf-500/40"
@@ -205,7 +205,7 @@ function HistoryRow({
           )}
           <span
             data-chrome
-            className="mt-0.5 block text-sm text-ink-400 dark:text-ink-500"
+            className="mt-0.5 block text-sm text-ink-500 dark:text-ink-400"
           >
             {formatDate(scan.createdAt)}
           </span>

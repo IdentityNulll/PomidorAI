@@ -11,6 +11,7 @@
     "test:mobile": "playwright test"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^5.3.0",
     "@fontsource/inter": "^5.0.17",
     "framer-motion": "^11.0.8",
     "lucide-react": "^0.344.0",

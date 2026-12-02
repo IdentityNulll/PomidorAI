@@ -66,7 +66,7 @@ def uploads(tmp_path, monkeypatch):
 
 
 @pytest.fixture
-def client(tmp_path, uploads):
+def client(tmp_path, uploads, monkeypatch):
     """A TestClient backed by a throwaway SQLite file."""
     engine = create_engine(
         f"sqlite:///{tmp_path / 'test.db'}", connect_args={"check_same_thread": False}
@@ -82,6 +82,8 @@ def client(tmp_path, uploads):
             database.close()
 
     app.dependency_overrides[db.get_db] = override_get_db
+    # The chat saves replies with its own session once the stream ends.
+    monkeypatch.setattr("app.chat.session_factory", TestingSession)
     with TestClient(app) as test_client:
         yield test_client
     app.dependency_overrides.clear()

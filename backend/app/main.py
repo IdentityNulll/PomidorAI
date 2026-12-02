@@ -16,7 +16,7 @@ from fastapi.staticfiles import StaticFiles
 from sqlalchemy import and_, or_
 from sqlalchemy.orm import Session
 
-from . import corrections as corrections_routes, db, models, session as sess
+from . import chat as chat_routes, corrections as corrections_routes, db, models, session as sess
 from .analyzer import analyze
 from .images import remove_files, resolve_owned_file, save_upload
 from .vision import models as vision_models
@@ -41,10 +41,8 @@ async def lifespan(_: FastAPI):
 
 app = FastAPI(title="PomidorAI", lifespan=lifespan)
 
-# Cross-origin frontend (e.g. Netlify) talking to this API over a tunnel.
-# Set POMIDORAI_ALLOWED_ORIGINS to a comma-separated list of exact origins.
-# Empty by default, which keeps the normal same-origin deployment locked down:
-# no origin is allowed, because none needs to be.
+# Cross-origin frontend (e.g. Netlify) over a tunnel: POMIDORAI_ALLOWED_ORIGINS
+# is a comma-separated exact-origin list. Empty by default, so locked down.
 _ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get("POMIDORAI_ALLOWED_ORIGINS", "").split(",")
@@ -63,6 +61,7 @@ if _ALLOWED_ORIGINS:
     )
 
 app.include_router(corrections_routes.router)
+app.include_router(chat_routes.router)
 
 
 def _now() -> datetime:
@@ -94,6 +93,7 @@ def _enforce_history_cap(session_id: str, database: Session) -> None:
     )
     for scan in stale:
         remove_files(scan.image_path, scan.thumbnail_path)
+        chat_routes.delete_for_scans(database, [scan.id])
         database.delete(scan)
 
 
@@ -224,6 +224,7 @@ def get_scan_thumb(scan_id: str, request: Request, database: Session = Depends(d
 def delete_scan(scan_id: str, request: Request, database: Session = Depends(db.get_db)):
     scan = owned_scan(scan_id, request, database)
     remove_files(scan.image_path, scan.thumbnail_path)
+    chat_routes.delete_for_scans(database, [scan.id])
     database.delete(scan)
     database.commit()
     return {"status": "deleted"}
@@ -237,6 +238,7 @@ def delete_all_scans(request: Request, database: Session = Depends(db.get_db)):
 
     for scan in database.query(db.Scan).filter_by(session_id=session_id).all():
         remove_files(scan.image_path, scan.thumbnail_path)
+        chat_routes.delete_for_scans(database, [scan.id])
         database.delete(scan)
     database.commit()
     return {"status": "deleted"}

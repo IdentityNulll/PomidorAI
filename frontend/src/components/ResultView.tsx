@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import { AlertTriangle, Pencil, Droplets, Mountain, Sprout, Sun, CalendarDays } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import type { ScanDetail } from '../types';
@@ -36,9 +36,12 @@ function ViewBadge({ view }: { view: string }) {
 export function ResultView({
   scan: initial,
   imageUrl,
+  actions,
 }: {
   scan: ScanDetail;
   imageUrl?: string;
+  /** Rendered under the plant card, e.g. the "AI bilan suhbat" button. */
+  actions?: ReactNode;
 }) {
   // A correction replaces the result in place, so the card updates without
   // re-fetching or bouncing the user back to the scan screen.
@@ -69,7 +72,7 @@ export function ResultView({
         {plantSure ? (
           <>
             <div>
-              <h3 className="text-2xl font-bold leading-tight text-ink-900 dark:text-white">
+              <h3 className="font-display text-3xl font-semibold leading-tight text-ink-900 dark:text-white">
                 {displayName(scan.plant)}
               </h3>
               {scan.plant.commonName && (
@@ -101,6 +104,8 @@ export function ResultView({
           </div>
         )}
       </Card>
+
+      {actions}
 
       {correcting && (
         <CorrectSheet

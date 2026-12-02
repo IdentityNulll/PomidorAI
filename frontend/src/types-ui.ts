@@ -1,1 +1,1 @@
-export type Tab = 'scan' | 'history' | 'about';
+export type Tab = 'scan' | 'chat' | 'history' | 'about';

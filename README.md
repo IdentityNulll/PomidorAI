@@ -17,11 +17,12 @@ accuracy limits are real and specific.
 | -------- | ------------------------------------------------------------------------ |
 | Backend  | Python, FastAPI, SQLite (SQLAlchemy), Pillow                             |
 | Vision   | PyTorch (CPU) + timm + transformers: PlantNet for species (7806), PlantVillage ViT for disease, CLIP for gating |
-| Frontend | React 18 + Vite + TypeScript, Tailwind CSS, lucide-react, self-hosted Inter |
+| Chat     | A small language model (gemma3:4b) served by [Ollama](https://ollama.com) on the same machine |
+| Frontend | React 18 + Vite + TypeScript, Tailwind CSS, lucide-react, self-hosted Inter + Fraunces |
 | Tests    | pytest (backend), Playwright (mobile UI)                                 |
 
 Everything runs locally and offline. There are no external API calls and no CDN
-assets — the Inter font ships from `@fontsource` and is bundled at build time.
+assets — the Inter and Fraunces fonts ship from `@fontsource` and is bundled at build time.
 The model weights are downloaded once, then cached; after that you can set
 `HF_HUB_OFFLINE=1` and the app still works.
 
@@ -31,6 +32,9 @@ The model weights are downloaded once, then cached; after that you can set
 - Node.js 18+
 - ~1 GB disk for the model weights, ~2 GB RAM while running
 - No GPU, and no training step: all three models are pretrained
+- For the chat assistant (optional): [Ollama](https://ollama.com) and ~3.5 GB
+  more disk, ~4 GB more RAM. Without it everything else works and the chat
+  tab says, in Uzbek, that the assistant is off.
 
 ## Running
 
@@ -192,6 +196,40 @@ redirect, so connecting the repo needs no further configuration.
 
 For a demo this is fine. For anything beyond that, put the backend on a small
 always-on server instead.
+
+## The chat assistant
+
+Every result has an **AI bilan suhbat** button, and the **Suhbat** tab takes
+general questions. Answers come from a 4-billion-parameter language model
+running on this computer through Ollama - no external AI service, and no
+question leaves the machine.
+
+```bash
+# once: install Ollama (https://ollama.com/download), then
+ollama pull gemma3:4b
+```
+
+Ollama runs as a background service; the backend finds it at
+`http://127.0.0.1:11434`. Override with `POMIDORAI_OLLAMA_URL`, and pick a
+different model with `POMIDORAI_LLM_MODEL` (tested: `qwen3:4b` spends minutes "thinking" in English on a CPU - gemma3:4b is the one to use).
+
+**What the model is told.** Each conversation about a scan starts with a
+system prompt (`backend/app/assistant.py`) that carries the scan - plant,
+confidence, photo type, the top disease guesses - plus the checked Uzbek text
+from `plants.json` and the disease library, so the model repeats reviewed
+facts instead of inventing its own. The rules: always answer in Uzbek (Latin),
+in simple words, briefly; the scan can be wrong; **never name a pesticide,
+chemical or dose** - send the farmer to an agronomist instead; stay on plants.
+
+**Honest limits.** A 4B model on a laptop CPU takes about 5-15 s before the
+first word and 15-30 s for a full answer; replies stream in as they are
+written. Its Uzbek is understandable but not polished - expect the odd wrong
+word or suffix. It can still be wrong about plants: the disclaimer under the
+input says so. Answer quality is checked by hand with
+`backend/scripts/chat_eval.py [model]`, which also flags chemical names.
+
+Conversations about a scan are saved with it (same session rules, deleted with
+the scan). Questions in the Suhbat tab are not stored on the server.
 
 ## How sessions work
 
@@ -599,6 +637,20 @@ owning session; `404` otherwise.
 
 Delete one scan, or every scan for the session. Removes the database rows and
 the files on disk. Both return `{"status": "deleted"}`.
+
+### `GET /api/chat/status`
+
+`{"available": true, "model": "gemma3:4b"}` - whether Ollama is up with the model pulled.
+
+### `GET /api/scans/{id}/chat` · `POST /api/scans/{id}/chat`
+
+The saved conversation about a scan (`[{"role", "content"}]`), and a new
+question `{"message": "..."}`. The answer streams back as plain UTF-8 text.
+
+### `POST /api/chat`
+
+General question with no scan: `{"messages": [{"role": "user"|"assistant", "content"}]}`,
+last one from the user, at most 40. Streams plain text. Nothing is stored.
 
 Timestamps are naive UTC ISO-8601.
 

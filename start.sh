@@ -18,6 +18,18 @@ echo "==> Installing backend dependencies"
 echo "==> Checking vision model weights (first run downloads ~1 GB)"
 "$VENV/bin/python" backend/scripts/fetch_models.py
 
+# The chat assistant needs Ollama with the model pulled. Optional: without it
+# everything else works and the chat tab says the assistant is off.
+LLM_MODEL="${POMIDORAI_LLM_MODEL:-gemma3:4b}"
+if ! command -v ollama >/dev/null 2>&1; then
+  echo "==> Chat assistant off: Ollama is not installed (https://ollama.com/download)"
+elif ! ollama list 2>/dev/null | grep -q "^${LLM_MODEL}"; then
+  echo "==> Chat assistant: downloading ${LLM_MODEL} (~3.3 GB, first time only)"
+  ollama pull "$LLM_MODEL" || echo "    (pull failed - chat stays off)"
+else
+  echo "==> Chat assistant ready (${LLM_MODEL})"
+fi
+
 echo "==> Building frontend"
 (cd frontend && npm install --silent && npm run build)
 

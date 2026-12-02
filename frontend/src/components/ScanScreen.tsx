@@ -1,21 +1,37 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Images, Loader2, RotateCcw, Trash2, WifiOff } from 'lucide-react';
+import { Camera, Loader2, MessageCircle, RotateCcw, Trash2, WifiOff } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import { analyzeImage } from '../lib/api';
 import { ImageError, prepareImage } from '../lib/image';
 import type { ScanDetail } from '../types';
 import { ResultView } from './ResultView';
 import { Button, Card } from './ui';
-import { Logo } from './Logo';
+import { AskCard, HomeHero, RecentScans } from './HomeHero';
+import { ChatSheet } from './ChatSheet';
+import { ScanDetailSheet } from './ScanDetailSheet';
 
 type Phase = 'idle' | 'ready' | 'analyzing' | 'done' | 'error';
 
-export function ScanScreen({ online, onSaved }: { online: boolean; onSaved: () => void }) {
+export function ScanScreen({
+  online,
+  reloadKey,
+  onSaved,
+  onOpenChat,
+  onOpenHistory,
+}: {
+  online: boolean;
+  reloadKey: number;
+  onSaved: () => void;
+  onOpenChat: () => void;
+  onOpenHistory: () => void;
+}) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [preview, setPreview] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
   const [scan, setScan] = useState<ScanDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [chatting, setChatting] = useState(false);
+  const [openScan, setOpenScan] = useState<string | null>(null);
 
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -68,10 +84,30 @@ export function ScanScreen({ online, onSaved }: { online: boolean; onSaved: () =
   if (phase === 'done' && scan) {
     return (
       <div className="space-y-4">
-        <ResultView scan={scan} imageUrl={preview ?? undefined} />
+        <ResultView
+          scan={scan}
+          imageUrl={preview ?? undefined}
+          actions={
+            <Button
+              variant="accent"
+              block
+              icon={<MessageCircle className="h-5 w-5" />}
+              onClick={() => setChatting(true)}
+            >
+              {uz.chatOpen}
+            </Button>
+          }
+        />
         <Button variant="secondary" block icon={<Camera className="h-5 w-5" />} onClick={reset}>
           {uz.resultNewScan}
         </Button>
+        {chatting && (
+          <ChatSheet
+            scanId={scan.id}
+            plantName={scan.plant.commonName || scan.plant.scientificName}
+            onClose={() => setChatting(false)}
+          />
+        )}
       </div>
     );
   }
@@ -109,13 +145,10 @@ export function ScanScreen({ online, onSaved }: { online: boolean; onSaved: () =
           />
         </div>
       ) : (
-        <Card className="flex flex-col items-center gap-3 py-10 text-center">
-          <Logo className="h-16 w-16" />
-          <div>
-            <h2 className="text-xl font-bold text-ink-900 dark:text-white">{uz.scanTitle}</h2>
-            <p className="mt-1 text-base text-ink-500 dark:text-ink-400">{uz.scanSubtitle}</p>
-          </div>
-        </Card>
+        <HomeHero
+          onCamera={() => cameraInput.current?.click()}
+          onGallery={() => galleryInput.current?.click()}
+        />
       )}
 
       {phase === 'analyzing' && (
@@ -163,12 +196,13 @@ export function ScanScreen({ online, onSaved }: { online: boolean; onSaved: () =
         </Card>
       )}
 
-      {phase === 'analyzing' ? null : blob ? (
+      {phase !== 'analyzing' && blob && (
         <div className="grid grid-cols-2 gap-3">
           <Button variant="secondary" icon={<Trash2 className="h-5 w-5" />} onClick={reset}>
             {uz.scanRemove}
           </Button>
           <Button
+            variant="accent"
             icon={<Camera className="h-5 w-5" />}
             disabled={!online}
             onClick={() => void run(blob)}
@@ -176,26 +210,15 @@ export function ScanScreen({ online, onSaved }: { online: boolean; onSaved: () =
             {uz.scanAnalyze}
           </Button>
         </div>
-      ) : (
-        <div className="space-y-3">
-          <Button
-            block
-            className="min-h-[64px] text-lg"
-            icon={<Camera className="h-6 w-6" />}
-            onClick={() => cameraInput.current?.click()}
-          >
-            {uz.scanCamera}
-          </Button>
-          <Button
-            variant="secondary"
-            block
-            icon={<Images className="h-5 w-5" />}
-            onClick={() => galleryInput.current?.click()}
-          >
-            {uz.scanGallery}
-          </Button>
-        </div>
       )}
+
+      {!preview && (
+        <>
+          <RecentScans reloadKey={reloadKey} onOpen={setOpenScan} onSeeAll={onOpenHistory} />
+          <AskCard onOpen={onOpenChat} />
+        </>
+      )}
+      {openScan && <ScanDetailSheet scanId={openScan} onClose={() => setOpenScan(null)} />}
     </div>
   );
 }

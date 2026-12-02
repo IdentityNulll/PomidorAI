@@ -1,17 +1,21 @@
 import type { ButtonHTMLAttributes, ReactNode } from 'react';
 
 type ButtonProps = ButtonHTMLAttributes<HTMLButtonElement> & {
-  variant?: 'primary' | 'secondary' | 'danger' | 'ghost';
+  variant?: 'primary' | 'accent' | 'secondary' | 'danger' | 'ghost';
   icon?: ReactNode;
   block?: boolean;
 };
 
 const VARIANTS = {
+  // Olive: the everyday action.
   primary:
-    'bg-leaf-600 text-white hover:bg-leaf-700 active:bg-leaf-800 shadow-sm shadow-leaf-600/25',
+    'bg-leaf-700 text-paper hover:bg-leaf-800 active:bg-leaf-900 shadow-soft dark:bg-leaf-300 dark:text-night-900 dark:hover:bg-leaf-200',
+  // Terracotta: the ONE thing a screen most wants you to do.
+  accent:
+    'bg-tomato-600 text-paper hover:bg-tomato-700 active:bg-tomato-800 shadow-lift',
   secondary:
-    'bg-white text-ink-700 border border-ink-200 hover:bg-ink-50 active:bg-ink-100 dark:bg-night-800 dark:text-ink-100 dark:border-night-600 dark:hover:bg-night-700',
-  danger: 'bg-tomato-600 text-white hover:bg-tomato-700 active:bg-tomato-800',
+    'bg-paper text-ink-800 border border-ink-200 hover:bg-ink-100 active:bg-ink-200 dark:bg-night-800 dark:text-ink-100 dark:border-night-600 dark:hover:bg-night-700',
+  danger: 'bg-tomato-700 text-paper hover:bg-tomato-800 active:bg-tomato-800',
   ghost:
     'text-ink-600 hover:bg-ink-100 active:bg-ink-200 dark:text-ink-300 dark:hover:bg-night-700',
 } as const;
@@ -30,7 +34,7 @@ export function Button({
       className={[
         'inline-flex min-h-[48px] items-center justify-center gap-2 rounded-2xl px-5',
         'text-base font-semibold transition-all duration-150',
-        'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-leaf-500/40',
+        'focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-tomato-400/50',
         'disabled:cursor-not-allowed disabled:opacity-50',
         'motion-safe:active:scale-[0.97]',
         block ? 'w-full' : '',
@@ -54,8 +58,8 @@ export function Card({
   return (
     <section
       className={[
-        'rounded-3xl border border-ink-100 bg-white p-5',
-        'dark:border-night-700 dark:bg-night-800',
+        'rounded-[28px] border border-ink-200/70 bg-paper p-5 shadow-soft',
+        'dark:border-night-700 dark:bg-night-800 dark:shadow-none',
         className,
       ].join(' ')}
     >
@@ -68,7 +72,9 @@ export function SectionTitle({ children }: { children: ReactNode }) {
   return (
     <h2
       data-chrome
-      className="text-xs font-bold uppercase tracking-wider text-ink-500 dark:text-ink-400"
+      // An <h2> for structure, but a small label in look: keep it in Inter.
+      className="font-sans text-xs font-bold uppercase tracking-[0.14em] text-ink-500 dark:text-ink-400"
+      style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
     >
       {children}
     </h2>
@@ -85,7 +91,7 @@ export function ConfidenceBar({
   emphasis?: boolean;
 }) {
   const percent = Math.round(value * 100);
-  const tone = emphasis ? 'bg-leaf-500' : 'bg-leaf-400/70 dark:bg-leaf-500/60';
+  const tone = emphasis ? 'bg-leaf-600 dark:bg-leaf-300' : 'bg-leaf-300 dark:bg-leaf-500/70';
 
   return (
     <div>
@@ -94,7 +100,7 @@ export function ConfidenceBar({
           className={[
             'text-base',
             emphasis
-              ? 'font-semibold text-ink-900 dark:text-white'
+              ? 'font-semibold text-ink-900 dark:text-ink-50'
               : 'text-ink-700 dark:text-ink-200',
           ].join(' ')}
         >
@@ -108,7 +114,7 @@ export function ConfidenceBar({
         </span>
       </div>
       <div
-        className="h-2.5 overflow-hidden rounded-full bg-ink-100 dark:bg-night-700"
+        className="h-3 overflow-hidden rounded-full bg-ink-100 dark:bg-night-700"
         role="progressbar"
         aria-valuenow={percent}
         aria-valuemin={0}

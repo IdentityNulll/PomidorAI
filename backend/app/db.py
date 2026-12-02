@@ -62,6 +62,26 @@ class Correction(Base):
     )
 
 
+class ChatMessage(Base):
+    """One turn of a conversation about a scan.
+
+    Belongs to a scan, and through it to a session, so it is private the same
+    way the scan is and is deleted with it.
+    """
+
+    __tablename__ = "chat_messages"
+
+    id = Column(String, primary_key=True, default=new_id)
+    scan_id = Column(String, index=True, nullable=False)
+    role = Column(String, nullable=False)  # "user" or "assistant"
+    content = Column(Text, nullable=False)
+    created_at = Column(
+        DateTime,
+        index=True,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+    )
+
+
 def init_db() -> None:
     Base.metadata.create_all(bind=engine)
 

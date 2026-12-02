@@ -4,6 +4,8 @@
 @import '@fontsource/inter/latin-ext-400.css';
 @import '@fontsource/inter/latin-ext-600.css';
 @import '@fontsource/inter/latin-ext-700.css';
+/* Headings: a soft, warm serif. Self-hosted like Inter - no font CDN. */
+@import '@fontsource-variable/fraunces/index.css';
 
 @tailwind base;
 @tailwind components;
@@ -21,7 +23,16 @@
   body {
     /* 16px floor everywhere: iOS Safari zooms on focus below it. */
     @apply bg-ink-50 font-sans text-base text-ink-900 antialiased dark:bg-night-900 dark:text-ink-50;
+    /* A whisper of paper grain, so the cream does not read as flat beige. */
+    background-image: radial-gradient(rgba(110, 98, 76, 0.05) 1px, transparent 1px);
+    background-size: 18px 18px;
     overflow-x: hidden;
+  }
+
+  h1, h2, .font-display {
+    font-family: theme('fontFamily.display');
+    font-variation-settings: 'SOFT' 100, 'WONK' 0;
+    letter-spacing: -0.01em;
   }
 
   /* Form controls do not inherit font-size, so set it explicitly. */
