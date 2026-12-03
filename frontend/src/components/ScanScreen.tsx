@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, Loader2, MessageCircle, RotateCcw, Trash2, WifiOff } from 'lucide-react';
+import { Camera, MessageCircle, RotateCcw, Trash2, WifiOff } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import { analyzeImage } from '../lib/api';
 import { ImageError, prepareImage } from '../lib/image';
 import type { ScanDetail } from '../types';
 import { ResultView } from './ResultView';
+import { ScanningOverlay } from './ScanningOverlay';
 import { Button, Card } from './ui';
 import { AskCard, HomeHero, RecentScans } from './HomeHero';
 import { ChatSheet } from './ChatSheet';
@@ -137,12 +138,16 @@ export function ScanScreen({
       />
 
       {preview ? (
-        <div className="overflow-hidden rounded-3xl border border-ink-100 bg-ink-100 dark:border-night-700 dark:bg-night-800">
+        <div className="relative overflow-hidden rounded-[28px] bg-ink-100 shadow-soft dark:bg-night-800">
           <img
             src={preview}
             alt={uz.scanPreviewAlt}
-            className="aspect-[4/3] w-full object-cover"
+            className={[
+              'aspect-[4/3] w-full object-cover transition-[filter] duration-500',
+              phase === 'analyzing' ? 'brightness-[0.7] saturate-[0.8]' : '',
+            ].join(' ')}
           />
+          {phase === 'analyzing' && <ScanningOverlay />}
         </div>
       ) : (
         <HomeHero
@@ -151,15 +156,6 @@ export function ScanScreen({
         />
       )}
 
-      {phase === 'analyzing' && (
-        <Card className="flex items-center gap-3">
-          <Loader2 className="h-6 w-6 shrink-0 animate-spin text-leaf-600" aria-hidden="true" />
-          <div>
-            <p className="text-base font-semibold text-ink-900 dark:text-white">{uz.analyzing}</p>
-            <p className="text-base text-ink-500 dark:text-ink-400">{uz.analyzingHint}</p>
-          </div>
-        </Card>
-      )}
 
       {error && phase !== 'analyzing' && (
         <Card className="space-y-3 border-tomato-200 bg-tomato-50 dark:border-tomato-500/30 dark:bg-tomato-500/10">

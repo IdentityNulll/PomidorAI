@@ -101,9 +101,10 @@ test('about screen shows the three steps and the disclaimer', async ({ page }, t
   await page.goto('/');
   await page.getByRole('button', { name: 'Haqida' }).click();
 
-  await expect(page.getByRole('heading', { name: /1\./ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /2\./ })).toBeVisible();
-  await expect(page.getByRole('heading', { name: /3\./ })).toBeVisible();
+  // Numbers are drawn as circles beside the step titles.
+  await expect(page.getByRole('heading', { name: 'Rasm oling' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Tahlil qiling' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: "Natijani ko'ring" })).toBeVisible();
   await expect(page.getByText(/dastlabki tekshiruv uchun/)).toBeVisible();
 
   await page.screenshot(shot(`${device}-9-about`));

@@ -1,22 +1,34 @@
 import { useEffect, useState } from 'react';
-import { Camera, ChevronRight, Images, MessageCircle } from 'lucide-react';
+import { Camera, ChevronRight, Images, MessageCircle, Sparkles } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import { getScans, scanThumbUrl } from '../lib/api';
 import { CONFIDENCE_FLOOR } from '../lib/confidence';
 import type { Scan } from '../types';
 import { Button } from './ui';
-import { Logo } from './Logo';
 
 /** The home screen's opening card: one question, two ways to answer it. */
 export function HomeHero({ onCamera, onGallery }: { onCamera: () => void; onGallery: () => void }) {
   return (
     <section className="relative overflow-hidden rounded-[32px] bg-leaf-800 p-6 text-paper shadow-lift dark:bg-leaf-900">
-      {/* Decorative soil-and-sun shapes; purely visual. */}
-      <span aria-hidden="true" className="absolute -right-10 -top-10 h-40 w-40 rounded-full bg-leaf-700/70" />
-      <span aria-hidden="true" className="absolute -bottom-16 -left-8 h-36 w-56 rounded-full bg-leaf-900/60" />
+      {/* A large faint leaf in the corner; purely decorative. */}
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 120 120"
+        className="pointer-events-none absolute -right-8 -top-6 h-44 w-44 text-leaf-600/40"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2.5"
+        strokeLinecap="round"
+      >
+        <path d="M20 100C20 50 55 18 108 14c-2 54-34 88-88 86z" />
+        <path d="M20 100 80 42M44 76l-2-22M44 76l22 0M62 58l-1-18M62 58l18 0" />
+      </svg>
       <div className="relative">
-        <Logo className="h-12 w-12" />
-        <h1 className="mt-4 text-[1.75rem] font-semibold leading-tight">{uz.homeGreeting}</h1>
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-leaf-700/80 px-3 py-1 text-base font-medium text-leaf-100">
+          <Sparkles className="h-4 w-4" aria-hidden="true" />
+          {uz.homeBadge}
+        </span>
+        <h1 className="mt-4 text-[2rem] font-semibold leading-tight">{uz.homeGreeting}</h1>
         <p className="mt-2 text-base leading-relaxed text-leaf-100">{uz.homeHint}</p>
         <div className="mt-6 space-y-3">
           <Button
