@@ -15,6 +15,42 @@
       ],
       "port": 8000,
       "cwd": "backend"
+    },
+    {
+      "name": "pomidorai-local",
+      "runtimeExecutable": "venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8002"
+      ],
+      "port": 8002,
+      "cwd": "backend",
+      "env": {
+        "POMIDORAI_CLOUD": "0"
+      }
+    },
+    {
+      "name": "pomidorai-local",
+      "runtimeExecutable": "venv/bin/python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.main:app",
+        "--host",
+        "127.0.0.1",
+        "--port",
+        "8000"
+      ],
+      "port": 8000,
+      "cwd": "backend",
+      "env": {
+        "POMIDORAI_CLOUD": "0"
+      }
     }
   ]
 }

@@ -13,6 +13,12 @@ from app.main import app
 
 
 @pytest.fixture(autouse=True)
+def cloud_off(monkeypatch):
+    """Never call Claude from tests, whatever backend/.env says."""
+    monkeypatch.setenv("POMIDORAI_CLOUD", "0")
+
+
+@pytest.fixture(autouse=True)
 def skip_model_warmup(monkeypatch):
     """The TestClient runs lifespan; do not let it preload the models."""
     monkeypatch.setattr("app.main.vision_models.warm", lambda: None)

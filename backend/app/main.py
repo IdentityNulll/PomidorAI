@@ -1,5 +1,6 @@
 """PomidorAI FastAPI application."""
 
+from . import config  # noqa: F401 - loads backend/.env before anything reads it
 import base64
 import json
 import logging
@@ -52,8 +53,7 @@ if _ALLOWED_ORIGINS:
     logger.info("CORS enabled for %s", _ALLOWED_ORIGINS)
     app.add_middleware(
         CORSMiddleware,
-        # Exact origins only - never "*", which cannot carry credentials and
-        # would let any site drive this API with the user's session cookie.
+        # Exact origins only: "*" cannot carry credentials, and would let any site use the cookie.
         allow_origins=_ALLOWED_ORIGINS,
         allow_credentials=True,
         allow_methods=["GET", "POST", "DELETE", "OPTIONS"],

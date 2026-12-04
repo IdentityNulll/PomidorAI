@@ -10,6 +10,8 @@ class PlantResult(BaseModel):
     commonName: str
     scientificName: str
     confidence: float
+    # "claude" when Claude's second opinion decided the name; else "".
+    checkedBy: str = ""
 
 
 class HealthPrediction(BaseModel):

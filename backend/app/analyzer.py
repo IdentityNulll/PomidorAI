@@ -1,8 +1,11 @@
 """The single analysis seam.
 
 Everything the app knows about plants comes from analyze(). The models live
-in the vision/ package; this module is the only thing main.py calls. All of
-it runs locally on CPU - nothing is sent anywhere.
+in the vision/ package; this module is the only thing main.py calls. It runs
+locally on CPU. Only when the local models are unsure or contradict each other,
+and only if the cloud switch is on, is the photo shown to Claude for a second
+opinion on the plant's name (vision/second_opinion.py). Disease detection
+always stays local.
 
 Three models, each doing only what it is good at:
 
@@ -43,12 +46,12 @@ from PIL import Image
 
 from .vision import disease as disease_model
 from .vision import names
-from .vision import plantnet
 from .vision import thresholds
 from .vision import gates as clip_gate
 from .vision import crops
 from .vision import guide
-from .vision import memory
+from .vision import second_opinion
+from .vision.identify import identify
 
 logger = logging.getLogger(__name__)
 
@@ -98,14 +101,16 @@ def analyze(image_path: str, corrections: list | None = None) -> dict:
         return _unidentified()
 
     view, _view_confidence = crops.classify_view(image)
-    scientific, confidence, source = _identify(image, corrections)
+    local = identify(image, corrections)
 
     leafy = clip_gate.leafiness(image)
     is_leaf = leafy >= LEAF_REQUIRED
     reading = None
     if is_leaf:
         reading = disease_model.read_leaf(image)
-        scientific, confidence = _refine_with_leaf(reading, scientific, confidence)
+        local.scientific, local.confidence = _refine_with_leaf(
+            reading, local.scientific, local.confidence)
+    scientific, confidence, source = second_opinion.review(image, local)
 
     if not scientific:
         logger.info("a plant, but not one we can name (view=%s)", view)
@@ -123,48 +128,12 @@ def analyze(image_path: str, corrections: list | None = None) -> dict:
             "commonName": common,
             "scientificName": scientific,
             "confidence": round(min(confidence, 1.0), 2),
+            # Shown in the UI: who had the last word on the name.
+            "checkedBy": "claude" if source.startswith("claude") else "",
         },
         "health": {"predictions": predictions},
         "info": info,
     }
-
-
-def _identify(image, corrections=None) -> tuple[str, float, str]:
-    """Combine remembered corrections, the crop classifier, and PlantNet.
-
-    Neither alone is enough. The crop prompts read harvested produce and
-    cultivated vegetables PlantNet has never seen; PlantNet covers the other
-    7784 species and rescues cases the prompts get wrong - it correctly
-    called a beet leaf Beta vulgaris where the prompts said potato.
-
-    A user correction outranks both models: if someone has already told the
-    app what a photo like this is, that is better evidence than any prompt.
-
-    Returns ("" , 0.0, ...) when the photo is a plant we cannot name.
-    """
-    remembered = memory.recall(image, corrections or [])
-    if remembered:
-        plant_id, score = remembered
-        curated = names.by_plant_id(plant_id)
-        if curated:
-            return curated["scientificName"], score, "correction"
-
-    crop_id, crop_score = crops.identify_crop(image)[0]
-    species, species_score = plantnet.identify(image, 1)[0]
-
-    if crop_id == crops.CROP_OTHER:
-        return species, species_score, "plantnet"
-
-    curated = names.by_plant_id(crop_id)
-    if not curated:  # pragma: no cover - every crop class is in plants.json
-        return species, species_score, "plantnet"
-
-    if names.id_for_scientific(species) == crop_id:
-        # Two independent models agreeing is the one case worth boosting.
-        return curated["scientificName"], max(crop_score, species_score), "agree"
-    if species_score > crop_score:
-        return species, species_score, "plantnet"
-    return curated["scientificName"], crop_score, "crop-prompts"
 
 
 def _looks_like_a_plant(image) -> bool:
@@ -245,7 +214,8 @@ def _unidentified() -> dict:
     """
     return {
         "view": "",
-        "plant": {"id": "unknown", "commonName": "", "scientificName": "", "confidence": 0.0},
+        "plant": {"id": "unknown", "commonName": "", "scientificName": "", "confidence": 0.0,
+                  "checkedBy": ""},
         "health": {"predictions": [guide.describe_disease("noaniq", 0.0)]},
         "info": dict(EMPTY_INFO),
     }

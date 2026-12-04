@@ -3,6 +3,8 @@ export interface Plant {
   commonName: string;
   scientificName: string;
   confidence: number;
+  /** "claude" when Claude's second opinion decided the name. */
+  checkedBy?: string;
 }
 
 export interface HealthPrediction {

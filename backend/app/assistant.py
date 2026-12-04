@@ -19,6 +19,7 @@ from collections.abc import AsyncIterator
 
 import httpx
 
+from . import cloud
 from .vision import guide, names
 
 logger = logging.getLogger(__name__)
@@ -120,6 +121,29 @@ class AssistantUnavailable(RuntimeError):
 
 
 async def stream_reply(messages: list[dict]) -> AsyncIterator[str]:
+    """Stream a reply: Claude when the cloud switch is on, else the local model.
+
+    If Claude cannot be reached before it has said anything, the local model
+    answers instead, so a dropped connection never leaves the farmer without
+    a reply. Same system prompt and safety rules either way.
+    """
+    if cloud.enabled():
+        started = False
+        try:
+            async for text in cloud.stream_chat(messages[0]["content"], messages[1:]):
+                started = True
+                yield text
+            return
+        except cloud.CloudUnavailable as exc:
+            if started:
+                logger.warning("chat: Claude stopped mid-answer (%s)", exc)
+                return
+            logger.warning("chat: Claude unavailable (%s); using the local model", exc)
+    async for text in _stream_local(messages):
+        yield text
+
+
+async def _stream_local(messages: list[dict]) -> AsyncIterator[str]:
     """Stream the model's reply token by token from the local Ollama server."""
     payload = {
         "model": MODEL,
@@ -153,12 +177,14 @@ async def stream_reply(messages: list[dict]) -> AsyncIterator[str]:
 
 async def status() -> dict:
     """Whether the assistant can answer right now, for the UI to check."""
+    if cloud.enabled():
+        return {"available": True, "model": cloud.CHAT_MODEL, "cloud": True}
     try:
         async with httpx.AsyncClient(timeout=3.0) as client:
             response = await client.get(f"{OLLAMA_URL}/api/tags")
             response.raise_for_status()
             tags = {m["name"] for m in response.json().get("models", [])}
     except (httpx.HTTPError, ValueError):
-        return {"available": False, "model": MODEL}
+        return {"available": False, "model": MODEL, "cloud": False}
     available = MODEL in tags or f"{MODEL}:latest" in tags
-    return {"available": available, "model": MODEL}
+    return {"available": available, "model": MODEL, "cloud": False}

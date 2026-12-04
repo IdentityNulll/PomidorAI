@@ -10,16 +10,27 @@ export interface ChatMessage {
 const api = (path: string) => `${getBackendUrl()}/api${path}`;
 const CREDENTIALS: RequestInit = { credentials: 'include' };
 
-/** Whether the local language model (Ollama) is up. Never throws. */
-export async function getChatStatus(): Promise<boolean> {
+export interface ChatInfo {
+  /** Can the assistant answer right now? */
+  available: boolean;
+  /** Is the server's online (Claude) mode on? */
+  cloud: boolean;
+}
+
+/** The assistant's state. Never throws. */
+export async function getChatInfo(): Promise<ChatInfo> {
   try {
     const response = await fetch(api('/chat/status'), CREDENTIALS);
-    if (!response.ok) return false;
+    if (!response.ok) return { available: false, cloud: false };
     const body = await response.json();
-    return Boolean(body.available);
+    return { available: Boolean(body.available), cloud: Boolean(body.cloud) };
   } catch {
-    return false;
+    return { available: false, cloud: false };
   }
+}
+
+export async function getChatStatus(): Promise<boolean> {
+  return (await getChatInfo()).available;
 }
 
 export async function getScanChat(scanId: string): Promise<ChatMessage[]> {

@@ -10,7 +10,11 @@ export const uz = {
 
   // Chat assistant
   chatTitle: 'Agronom yordamchi',
-  chatIntro: "O'simliklar, kasalliklar va parvarish haqida savol bering. Men kompyuteringizda ishlayman - savollaringiz hech qayerga yuborilmaydi.",
+  chatIntro: "O'simliklar, kasalliklar va parvarish haqida savol bering.",
+  checkedByClaude: 'Claude AI ham tekshirdi',
+  aboutCloudTitle: 'Onlayn yordam yoqilgan',
+  aboutCloudText:
+    "Mahalliy modellar ikkilangan rasmlar Claude (Anthropic) sun'iy intellektiga qo'shimcha tekshiruv uchun yuboriladi. Suhbat savollari ham Claude orqali javob oladi. Kasallik tahlili har doim shu kompyuterda qoladi. Internet bo'lmasa, hammasi mahalliy ishlaydi.",
   chatAboutScan: "Shu tahlil haqida so'rang",
   chatAboutScanHint: "Men rasmdagi natijani bilaman. Oddiy so'zlar bilan tushuntiraman.",
   chatOpen: 'AI bilan suhbat',

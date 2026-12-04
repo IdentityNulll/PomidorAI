@@ -20,7 +20,7 @@ def test_analyze_returns_full_result_shape(client):
     body = response.json()
 
     assert body["id"]
-    assert set(body["plant"]) == {"id", "commonName", "scientificName", "confidence"}
+    assert set(body["plant"]) == {"id", "commonName", "scientificName", "confidence", "checkedBy"}
     assert 0.0 <= body["plant"]["confidence"] <= 1.0
 
     predictions = body["health"]["predictions"]

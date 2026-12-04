@@ -1,10 +1,21 @@
-import { AlertTriangle, ShieldCheck } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { AlertTriangle, Cloud, ShieldCheck } from 'lucide-react';
+import { getChatInfo } from '../lib/chat';
 import { uz } from '../i18n/uz';
 import { Card, SectionTitle } from './ui';
 import { Logo } from './Logo';
 import { BackendSetting } from './BackendSetting';
 
 export function AboutScreen() {
+  // Say plainly when photos and questions can leave this computer.
+  const [cloud, setCloud] = useState(false);
+  useEffect(() => {
+    let active = true;
+    void getChatInfo().then((info) => active && setCloud(info.cloud));
+    return () => {
+      active = false;
+    };
+  }, []);
   const steps = [
     { title: uz.aboutStep1Title, text: uz.aboutStep1Text },
     { title: uz.aboutStep2Title, text: uz.aboutStep2Text },
@@ -60,6 +71,20 @@ export function AboutScreen() {
           </p>
         </div>
       </Card>
+
+      {cloud && (
+        <Card className="flex gap-3 border-tomato-200 dark:border-tomato-500/30">
+          <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-tomato-50 text-tomato-700 dark:bg-tomato-500/15 dark:text-tomato-200">
+            <Cloud className="h-5 w-5" aria-hidden="true" />
+          </span>
+          <div className="min-w-0">
+            <h3 className="text-base font-semibold text-ink-900 dark:text-white">{uz.aboutCloudTitle}</h3>
+            <p className="mt-0.5 text-base leading-relaxed text-ink-600 dark:text-ink-300">
+              {uz.aboutCloudText}
+            </p>
+          </div>
+        </Card>
+      )}
 
       <BackendSetting />
 

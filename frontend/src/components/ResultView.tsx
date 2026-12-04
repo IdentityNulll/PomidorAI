@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { AlertTriangle, Pencil } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, Pencil } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import type { ScanDetail } from '../types';
 import { Card, ConfidenceBar, SectionTitle } from './ui';
@@ -63,6 +63,12 @@ export function ResultView({
               {scan.plant.commonName && (
                 <p className="mt-0.5 text-base italic text-ink-500 dark:text-ink-400">
                   {scan.plant.scientificName}
+                </p>
+              )}
+              {scan.plant.checkedBy === 'claude' && (
+                <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-leaf-100 px-3 py-1 text-base font-medium text-leaf-800 dark:bg-leaf-500/15 dark:text-leaf-200">
+                  <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+                  {uz.checkedByClaude}
                 </p>
               )}
             </div>

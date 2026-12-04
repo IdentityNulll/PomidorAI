@@ -178,7 +178,7 @@ def test_result_matches_the_api_contract(fake_models):
     result = analyzer.analyze(path)
 
     assert set(result) == {"view", "plant", "health", "info"}
-    assert set(result["plant"]) == {"id", "commonName", "scientificName", "confidence"}
+    assert set(result["plant"]) == {"id", "commonName", "scientificName", "confidence", "checkedBy"}
     assert set(result["info"]) == set(analyzer.EMPTY_INFO)
     assert isinstance(result["info"]["careTips"], list)
     for prediction in result["health"]["predictions"]:
