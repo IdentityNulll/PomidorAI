@@ -56,8 +56,8 @@ def test_review_leaves_a_confident_agreement_alone(cloud_on, monkeypatch):
     def boom(*_):
         raise AssertionError("Claude must not be called")
 
-    monkeypatch.setattr(cloud, "identify", boom)
-    assert so.review(None, Local(TOMATO, 0.97, "agree")) == (TOMATO, 0.97, "agree")
+    monkeypatch.setattr(cloud, "examine", boom)
+    assert not so.should_ask(Local(TOMATO, 0.97, "agree"))
 
 
 # ---- how far Claude is trusted ----------------------------------------------
@@ -158,3 +158,70 @@ def test_daily_cap_stops_cloud_calls(tmp_path, monkeypatch):
 def test_agreement_never_lowers_confidence():
     _, confidence, _ = so.decide(Local("Rosa", 1.0, "plantnet", []), verdict("rose", "Rosa", 0.9))
     assert confidence == 1.0
+
+
+# ---- health ------------------------------------------------------------------
+
+from app.vision import guide  # noqa: E402
+
+
+def local_health(slug="noaniq", confidence=0.2):
+    return [guide.describe_disease(slug, confidence), guide.describe_disease("soglom", 0.1)]
+
+
+def health_verdict(status="disease", slug="kokkomikoz", confidence=0.85):
+    return {**verdict(), "health": {"status": status, "disease_slug": slug,
+                                    "confidence": confidence, "reason": "test"}}
+
+
+def test_health_is_reviewed_only_when_the_local_result_is_a_guess(cloud_on):
+    assert so.should_ask_health(local_health("noaniq", 0.2))
+    assert so.should_ask_health(local_health("alternarioz", 0.45))
+    assert not so.should_ask_health(local_health("alternarioz", 0.93))
+
+
+def test_health_review_is_off_without_the_cloud():
+    assert not so.should_ask_health(local_health())
+
+
+def test_a_sure_claude_names_a_library_disease_with_our_advice():
+    result = so.decide_health(local_health(), health_verdict())
+    top = result[0]
+    assert top["slug"] == "kokkomikoz" and top["checkedBy"] == "claude"
+    assert top["confidence"] == so.HEALTH_CAP_NEW
+    assert top["whatToDo"], "the advice comes from our library"
+
+
+def test_claude_cannot_invent_a_disease():
+    before = local_health()
+    assert so.decide_health(before, health_verdict(slug="made-up-blight")) == before
+    assert so.decide_health(before, health_verdict(slug="noaniq")) == before
+
+
+def test_a_hesitant_or_unclear_health_view_changes_nothing():
+    before = local_health()
+    assert so.decide_health(before, health_verdict(confidence=0.4)) == before
+    assert so.decide_health(before, health_verdict(status="unclear", slug="")) == before
+    assert so.decide_health(before, None) == before
+
+
+def test_healthy_maps_to_the_healthy_card():
+    result = so.decide_health(local_health("alternarioz", 0.4), health_verdict("healthy", "", 0.9))
+    assert result[0]["slug"] == "soglom"
+
+
+def test_agreeing_on_a_disease_only_raises_confidence():
+    result = so.decide_health(local_health("alternarioz", 0.55), health_verdict(slug="alternarioz", confidence=0.95))
+    assert result[0]["slug"] == "alternarioz" and result[0]["confidence"] == so.HEALTH_CAP_AGREE
+
+
+def test_autumn_colour_is_in_the_library_not_called_a_disease():
+    entry = guide.lookup("kuzgi-sargayish")
+    assert "kasallik emas" in entry["whatIsIt"].lower()
+
+
+def test_a_contested_confident_local_disease_becomes_not_sure():
+    """Real case: autumn cherry leaf, local 'un-shudring' 0.91, Claude 'autumn' 0.60."""
+    result = so.decide_health(local_health("un-shudring", 0.91),
+                              health_verdict(slug="kuzgi-sargayish", confidence=0.6))
+    assert result[0]["slug"] == "un-shudring" and result[0]["confidence"] < 0.30

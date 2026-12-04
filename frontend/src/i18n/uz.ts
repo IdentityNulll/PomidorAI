@@ -12,6 +12,8 @@ export const uz = {
   chatTitle: 'Agronom yordamchi',
   chatIntro: "O'simliklar, kasalliklar va parvarish haqida savol bering.",
   checkedByClaude: 'Claude AI ham tekshirdi',
+  // Must match the library entry's name (backend data/diseases.json).
+  autumnColour: "Kuzgi sarg'ayish",
   aboutCloudTitle: 'Onlayn yordam yoqilgan',
   aboutCloudText:
     "Mahalliy modellar ikkilangan rasmlar Claude (Anthropic) sun'iy intellektiga qo'shimcha tekshiruv uchun yuboriladi. Suhbat savollari ham Claude orqali javob oladi. Kasallik tahlili har doim shu kompyuterda qoladi. Internet bo'lmasa, hammasi mahalliy ishlaydi.",

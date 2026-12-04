@@ -1,6 +1,7 @@
 {
   "_comment": "Disease library, keyed by slug. labels.py maps the model's English labels onto these slugs. Written in deliberately plain Uzbek - the reader is a farmer, not a biologist, so no Latin, no jargon. Advice is cultural practice only (cut, clear, water differently, rotate); no chemical names or doses, because getting those wrong is dangerous and an agronomist should choose them. MACHINE-WRITTEN, NOT YET CHECKED BY AN AGRONOMIST.",
   "fitoftoroz": {
+    "en": "late blight",
     "name": "Fitoftoroz",
     "alsoCalled": "kech kuyish",
     "whatIsIt": "Zamburug' kasalligi. Salqin va nam havoda tez tarqaladi. Bir necha kun ichida butun tupni quritib yuborishi mumkin.",
@@ -24,6 +25,7 @@
     ]
   },
   "alternarioz": {
+    "en": "early blight / Alternaria leaf spot",
     "name": "Alternarioz",
     "alsoCalled": "erta kuyish",
     "whatIsIt": "Zamburug' kasalligi. Odatda pastki, eski barglardan boshlanadi va asta yuqoriga ko'tariladi.",
@@ -47,6 +49,7 @@
     ]
   },
   "septorioz": {
+    "en": "Septoria leaf spot",
     "name": "Septorioz",
     "alsoCalled": "oq dog'lanish",
     "whatIsIt": "Zamburug' kasalligi. Juda ko'p mayda dog' bilan bargni ishdan chiqaradi.",
@@ -69,6 +72,7 @@
     ]
   },
   "barg-mogori": {
+    "en": "leaf mold",
     "name": "Barg mog'ori",
     "alsoCalled": "",
     "whatIsIt": "Zamburug' kasalligi. Ko'proq issiqxonada, havo dim bo'lganda uchraydi.",
@@ -90,6 +94,7 @@
     ]
   },
   "bakterial-doglanish": {
+    "en": "bacterial spot",
     "name": "Bakterial dog'lanish",
     "alsoCalled": "",
     "whatIsIt": "Bakteriya kasalligi. Yomg'ir va shamol bilan tez tarqaladi. Dori bilan davolash qiyin, shuning uchun oldini olish muhim.",
@@ -112,6 +117,7 @@
     ]
   },
   "orgimchakkana": {
+    "en": "spider mites",
     "name": "O'rgimchakkana",
     "alsoCalled": "zararkunanda",
     "whatIsIt": "Kasallik emas, juda mayda jonivor. Ko'zga arang ko'rinadi, bargning shirasini so'radi. Issiq va quruq havoda ko'payadi.",
@@ -135,6 +141,7 @@
     ]
   },
   "un-shudring": {
+    "en": "powdery mildew",
     "name": "Un-shudring",
     "alsoCalled": "oq kukun",
     "whatIsIt": "Zamburug' kasalligi. Bargni un sepgandek oq qoplama bosadi.",
@@ -157,6 +164,7 @@
     ]
   },
   "qora-chirish": {
+    "en": "black rot",
     "name": "Qora chirish",
     "alsoCalled": "",
     "whatIsIt": "Zamburug' kasalligi. Meva ustida boshlanib, uni qurib qolgan qora donaga aylantiradi.",
@@ -179,6 +187,7 @@
     ]
   },
   "olma-qotiri": {
+    "en": "apple scab",
     "name": "Olma qo'tiri",
     "alsoCalled": "parsha",
     "whatIsIt": "Zamburug' kasalligi. Olma va behining eng ko'p uchraydigan kasalligi. Meva yeyishga yaroqli, lekin ko'rinishi buziladi va saqlanmaydi.",
@@ -201,6 +210,7 @@
     ]
   },
   "olma-zangi": {
+    "en": "cedar apple rust",
     "name": "Olma zangi",
     "alsoCalled": "",
     "whatIsIt": "Zamburug' kasalligi. Yaqin atrofda archa yoki kelin archa bo'lsa uchraydi - kasallik ikki daraxt o'rtasida aylanib yuradi.",
@@ -223,6 +233,7 @@
     ]
   },
   "eska": {
+    "en": "grape esca (black measles)",
     "name": "Eska",
     "alsoCalled": "qora o'lat",
     "whatIsIt": "Uzumning og'ir kasalligi. Tokning ichidagi yog'ochni chiritadi. Ba'zan tok birdan, bir necha kunda qurib qoladi.",
@@ -245,6 +256,7 @@
     ]
   },
   "barg-kuyishi": {
+    "en": "leaf blight / leaf scorch",
     "name": "Barg kuyishi",
     "alsoCalled": "",
     "whatIsIt": "Zamburug' kasalligi. Barg chetidan boshlab kuygandek quriydi.",
@@ -267,6 +279,7 @@
     ]
   },
   "serkosporoz": {
+    "en": "Cercospora leaf spot",
     "name": "Serkosporoz",
     "alsoCalled": "kulrang dog'",
     "whatIsIt": "Zamburug' kasalligi. Makkajo'xorining bargini uzun kulrang dog'lar bilan qoplaydi.",
@@ -288,6 +301,7 @@
     ]
   },
   "zang": {
+    "en": "rust",
     "name": "Zang kasalligi",
     "alsoCalled": "",
     "whatIsIt": "Zamburug' kasalligi. Bargda zanglagan temir rangidagi kukunli dog'lar chiqadi. Qo'l tegsa, kukun yuqadi.",
@@ -310,6 +324,7 @@
     ]
   },
   "shimoliy-barg-kuyishi": {
+    "en": "northern leaf blight",
     "name": "Shimoliy barg kuyishi",
     "alsoCalled": "",
     "whatIsIt": "Makkajo'xori bargidagi zamburug' kasalligi. Uzun, sigaretga o'xshash kulrang dog'lar qoldiradi.",
@@ -331,6 +346,7 @@
     ]
   },
   "sariq-barg-burishish": {
+    "en": "yellow leaf curl virus",
     "name": "Sariq barg burishish virusi",
     "alsoCalled": "",
     "whatIsIt": "Virus kasalligi. Oq qanotli mayda hasharot (oq qanot) tarqatadi. Davosi yo'q - faqat oldini olish mumkin.",
@@ -353,6 +369,7 @@
     ]
   },
   "mozaika": {
+    "en": "mosaic virus",
     "name": "Tamaki mozaikasi virusi",
     "alsoCalled": "mozaika",
     "whatIsIt": "Virus kasalligi. Bargni ola-bula qiladi. Davosi yo'q, lekin qo'l va asbob orqali tarqalgani uchun tozalik bilan to'xtatish mumkin.",
@@ -375,6 +392,7 @@
     ]
   },
   "nishonsimon-dog": {
+    "en": "target spot",
     "name": "Nishonsimon dog'",
     "alsoCalled": "",
     "whatIsIt": "Zamburug' kasalligi. Dog' ichida nishon kabi halqalar bo'ladi.",
@@ -397,6 +415,7 @@
     ]
   },
   "sitrus-kokarishi": {
+    "en": "citrus greening",
     "name": "Sitrus ko'karishi",
     "alsoCalled": "HLB",
     "whatIsIt": "Juda og'ir bakterial kasallik. Mayda hasharot tarqatadi. Davosi yo'q, daraxt asta nobud bo'ladi.",
@@ -419,6 +438,7 @@
     ]
   },
   "monilioz": {
+    "en": "brown rot / Monilinia",
     "name": "Monilioz",
     "alsoCalled": "meva chirishi",
     "whatIsIt": "Zamburug' kasalligi. Gul va mevani chiritadi, shoxni quritadi.",
@@ -441,6 +461,7 @@
     ]
   },
   "mildyu": {
+    "en": "downy mildew",
     "name": "Mildyu",
     "alsoCalled": "soxta un-shudring",
     "whatIsIt": "Zamburug' kasalligi. Uzum va bodringning asosiy kasalligi. Nam yilda juda tez tarqaladi.",
@@ -463,6 +484,7 @@
     ]
   },
   "ildiz-chirishi": {
+    "en": "root rot",
     "name": "Ildiz chirishi",
     "alsoCalled": "",
     "whatIsIt": "Ildiz suvda bo'g'ilib chiriydi. Ko'pincha kasallik emas, ortiqcha suvdan bo'ladi.",
@@ -485,6 +507,7 @@
     ]
   },
   "kulrang-chirish": {
+    "en": "grey mould (Botrytis)",
     "name": "Kulrang chirish",
     "alsoCalled": "",
     "whatIsIt": "Zamburug' kasalligi. Mevani kulrang momiq bosadi, ayniqsa saqlashda.",
@@ -507,6 +530,7 @@
     ]
   },
   "bitlar": {
+    "en": "aphids",
     "name": "Bitlar",
     "alsoCalled": "shira",
     "whatIsIt": "Kasallik emas, mayda yumshoq hasharotlar. To'da bo'lib yosh novda va barg ostida o'tiradi, shira so'radi.",
@@ -528,7 +552,116 @@
       "Chumoli uyalarini yo'qoting"
     ]
   },
+  "kuzgi-sargayish": {
+    "en": "natural autumn leaf colour (not a disease)",
+    "name": "Kuzgi sarg'ayish",
+    "alsoCalled": "tabiiy xazonrezgilik",
+    "whatIsIt": "Bu kasallik emas. Kuzda daraxt barglari tabiiy ravishda sarg'ayadi, qizaradi va to'kiladi.",
+    "signs": [
+      "Barglar bir tekis sarg'ish, qizg'ish yoki to'q sariq rangda",
+      "Ko'p barglar bir vaqtda rang o'zgartiradi",
+      "Dog'lar va chirish yo'q, barg shunchaki qariydi"
+    ],
+    "whyItHappens": "Kunlar qisqarib, havo soviganda daraxt qishga tayyorlanadi.",
+    "whatToDo": [
+      "Hech narsa qilish shart emas",
+      "To'kilgan barglarni yig'ib, kompostga soling",
+      "Agar barg yozda sarg'aysa, bu boshqa sabab - qayta tekshiring"
+    ],
+    "prevent": [
+      "Kasal barglarni sog'lomlaridan alohida yig'ing",
+      "Qishga daraxt tagini tozalab qo'ying"
+    ]
+  },
+  "oziq-yetishmasligi": {
+    "en": "nutrient deficiency / chlorosis",
+    "name": "Oziq yetishmasligi",
+    "alsoCalled": "xloroz",
+    "whatIsIt": "Kasallik emas, o'simlikka ozuqa yetmayapti. Barg rangini yo'qotadi.",
+    "signs": [
+      "Barg och yashil yoki sarg'ish, tomirlari esa yashil qoladi",
+      "Avval pastki yoki eng yosh barglar sarg'ayadi",
+      "O'simlik sekin o'sadi, barglari mayda"
+    ],
+    "whyItHappens": "Tuproq kambag'al, juda sho'r yoki juda ho'l bo'lsa, ildiz ozuqani ololmaydi.",
+    "whatToDo": [
+      "Tuproqqa chirigan go'ng yoki kompost soling",
+      "Sug'orishni me'yorga keltiring, suv to'planib qolmasin",
+      "O'g'it tanlash uchun agronom bilan maslahatlashing"
+    ],
+    "prevent": [
+      "Har yili tuproqqa organik o'g'it soling",
+      "Almashlab ekish qiling",
+      "Tuproqni yumshoq va havoli saqlang"
+    ]
+  },
+  "klyasterosporioz": {
+    "en": "shot hole disease of stone fruit",
+    "name": "Teshikli dog'lanish",
+    "alsoCalled": "klyasterosporioz",
+    "whatIsIt": "Zamburug' kasalligi. O'rik, shaftoli, gilos va olxo'rida uchraydi. Bargni teshib yuboradi.",
+    "signs": [
+      "Bargda qizg'ish-qo'ng'ir mayda dumaloq dog'lar",
+      "Dog'ning o'rtasi tushib, barg teshik-teshik bo'ladi",
+      "Mevada ham botiq dog'lar bo'lishi mumkin"
+    ],
+    "whyItHappens": "Bahorgi yomg'ir va namlik, qalin toj.",
+    "whatToDo": [
+      "Kasal barg va shoxlarni kesib oling",
+      "To'kilgan barglarni yig'ib, bog'dan chiqarib tashlang",
+      "Davolash uchun agronom bilan maslahatlashing"
+    ],
+    "prevent": [
+      "Tojni siyraklab, havo o'tadigan qiling",
+      "Daraxtni ustidan sug'ormang",
+      "Kuzda bog'ni barglardan tozalang"
+    ]
+  },
+  "barg-jingalakligi": {
+    "en": "peach leaf curl",
+    "name": "Barg jingalakligi",
+    "alsoCalled": "shaftoli barg burishishi",
+    "whatIsIt": "Zamburug' kasalligi. Asosan shaftoli va bodomda bo'ladi. Yosh barglarni burishtiradi.",
+    "signs": [
+      "Bahorda yosh barglar qalinlashib, burishib qoladi",
+      "Barglar qizg'ish yoki sarg'ish pufakchali bo'ladi",
+      "Kasal barglar erta to'kiladi"
+    ],
+    "whyItHappens": "Bahorda kurtak ochilayotgan paytdagi salqin va yomg'irli havo.",
+    "whatToDo": [
+      "Burishgan barglarni uzib, yo'q qiling",
+      "Daraxtni yaxshi sug'orib, oziqlantiring - u yangi barg chiqaradi",
+      "Davolash uchun agronom bilan maslahatlashing"
+    ],
+    "prevent": [
+      "Kuzda to'kilgan barglarni yig'ing",
+      "Kurtak bo'rtishidan oldin agronom bilan maslahatlashing"
+    ]
+  },
+  "kokkomikoz": {
+    "en": "cherry leaf spot (coccomycosis)",
+    "name": "Kokkomikoz",
+    "alsoCalled": "gilos barg dog'i",
+    "whatIsIt": "Zamburug' kasalligi. Gilos va olchada ko'p uchraydi. Barglarni yozdayoq to'kib yuboradi.",
+    "signs": [
+      "Bargning ustida mayda qizg'ish-qo'ng'ir dog'lar",
+      "Bargning orqasida oq-pushti g'ubor",
+      "Barglar yozning o'rtasida sarg'ayib to'kiladi"
+    ],
+    "whyItHappens": "Iliq va yomg'irli yoz, qalin toj.",
+    "whatToDo": [
+      "Kasal barglarni yig'ib, bog'dan chiqaring",
+      "Tojni siyraklang",
+      "Davolash uchun agronom bilan maslahatlashing"
+    ],
+    "prevent": [
+      "Kuzda barcha to'kilgan barglarni yo'q qiling",
+      "Daraxt tagini yumshatib turing",
+      "Chidamli navlarni eking"
+    ]
+  },
   "noaniq": {
+    "en": "unclear",
     "name": "Aniq emas",
     "alsoCalled": "",
     "whatIsIt": "Rasmdan kasallikni aniq ayta olmadik. Bu kasallik yo'q degani emas - shunchaki ishonch yetarli emas.",
@@ -545,6 +678,7 @@
     "prevent": []
   },
   "soglom": {
+    "en": "healthy",
     "name": "Sog'lom",
     "alsoCalled": "",
     "whatIsIt": "Rasmda kasallik belgisi ko'rinmadi. O'simlik sog'lom ko'rinyapti.",

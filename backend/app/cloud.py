@@ -1,12 +1,14 @@
 """Claude, used as a helper - never as the whole app.
 
 Two jobs only:
-  * a second opinion on WHICH plant a photo shows, asked only when the local
-    models are unsure or contradict each other (vision/second_opinion.py
-    decides when, and how much to trust the answer);
+  * a second opinion on a photo - which plant, and whether it looks sick -
+    asked only when the local models are unsure or contradict each other
+    (vision/second_opinion.py decides when, and how much to trust it). One
+    call answers both questions, so the health check costs nothing extra;
   * the chat assistant's replies, with the local model as the fallback.
 
-Disease detection never goes to Claude. Everything here fails soft: no key,
+Claude may only name diseases from our own Uzbek library, so every answer
+comes with checked, chemical-free advice. Everything here fails soft: no key,
 no internet, a timeout or a refusal returns None / raises CloudUnavailable,
 and the caller carries on with the local answer.
 
@@ -106,14 +108,25 @@ VERDICT_SCHEMA = {
         "scientific_name": {"type": "string"},
         "confidence": {"type": "number"},
         "reason": {"type": "string"},
+        "health": {
+            "type": "object",
+            "properties": {
+                "status": {"type": "string", "enum": ["healthy", "disease", "unclear"]},
+                "disease_slug": {"type": "string"},
+                "confidence": {"type": "number"},
+                "reason": {"type": "string"},
+            },
+            "required": ["status", "disease_slug", "confidence", "reason"],
+            "additionalProperties": False,
+        },
     },
-    "required": ["is_plant", "crop_id", "scientific_name", "confidence", "reason"],
+    "required": ["is_plant", "crop_id", "scientific_name", "confidence", "reason", "health"],
     "additionalProperties": False,
 }
 
 
-def identify(image: Image.Image, prompt: str) -> dict | None:
-    """Ask Claude which plant this is. Returns the parsed verdict, or None."""
+def examine(image: Image.Image, prompt: str) -> dict | None:
+    """Ask Claude which plant this is and whether it looks sick, or None."""
     if not enabled():
         return None
     data = _jpeg_b64(image)
@@ -127,7 +140,7 @@ def identify(image: Image.Image, prompt: str) -> dict | None:
         client = anthropic.Anthropic(timeout=VISION_TIMEOUT, max_retries=1)
         response = client.messages.create(
             model=VISION_MODEL,
-            max_tokens=2000,
+            max_tokens=3000,
             # A plant ID is not a hard reasoning task: low effort keeps the
             # second opinion to a few seconds.
             output_config={"effort": "low", "format": {"type": "json_schema", "schema": VERDICT_SCHEMA}},

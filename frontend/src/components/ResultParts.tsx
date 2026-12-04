@@ -1,4 +1,4 @@
-import { AlertTriangle, CalendarDays, CheckCircle2, Droplets, Mountain, Sprout, Sun } from 'lucide-react';
+import { AlertTriangle, BadgeCheck, CalendarDays, CheckCircle2, Droplets, Mountain, Sprout, Sun } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import type { HealthPrediction, ScanDetail } from '../types';
 import { Card, ConfidenceBar, SectionTitle } from './ui';
@@ -65,9 +65,9 @@ export function HealthHeadline({ prediction }: { prediction: HealthPrediction })
             {healthy ? uz.statusHealthy : uz.statusSick}
           </p>
           <h3 className="font-display text-2xl font-semibold leading-tight text-ink-900 dark:text-white">
-            {healthy ? uz.healthy : prediction.label}
+            {prediction.label}
           </h3>
-          {healthy && (
+          {prediction.label === uz.healthy && (
             <p className="mt-1 text-base text-ink-700 dark:text-ink-200">{uz.statusHealthyText}</p>
           )}
         </div>
@@ -78,6 +78,12 @@ export function HealthHeadline({ prediction }: { prediction: HealthPrediction })
         color={healthy ? 'leaf' : 'tomato'}
         emphasis
       />
+      {prediction.checkedBy === 'claude' && (
+        <p className="inline-flex items-center gap-1.5 rounded-full bg-paper/80 px-3 py-1 text-base font-medium text-ink-700 dark:bg-night-800 dark:text-ink-200">
+          <BadgeCheck className="h-4 w-4" aria-hidden="true" />
+          {uz.checkedByClaude}
+        </p>
+      )}
     </div>
   );
 }

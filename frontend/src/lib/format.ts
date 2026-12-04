@@ -31,6 +31,7 @@ export function formatWhen(value: string, now = new Date()): string {
     : `${label} ${date.getFullYear()}`;
 }
 
+/** Healthy, or a change that is not a disease (natural autumn colour). */
 export function isHealthy(label: string | undefined): boolean {
-  return label === uz.healthy;
+  return label === uz.healthy || label === uz.autumnColour;
 }

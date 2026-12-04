@@ -21,6 +21,8 @@ export interface HealthPrediction {
   whatToDo?: string[];
   /** How to avoid it next season. */
   prevent?: string[];
+  /** "claude" when Claude's second opinion decided this result. */
+  checkedBy?: string;
 }
 
 export interface Health {

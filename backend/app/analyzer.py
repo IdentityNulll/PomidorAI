@@ -110,14 +110,24 @@ def analyze(image_path: str, corrections: list | None = None) -> dict:
         reading = disease_model.read_leaf(image)
         local.scientific, local.confidence = _refine_with_leaf(
             reading, local.scientific, local.confidence)
-    scientific, confidence, source = second_opinion.review(image, local)
-
-    if not scientific:
+    if not local.scientific:
         logger.info("a plant, but not one we can name (view=%s)", view)
         return _unidentified()
 
+    # The local answer in full first; Claude is consulted (once, for both the
+    # name and the health) only if one of them needs a referee.
+    scientific, confidence, source = local.scientific, local.confidence, local.source
     plant_id, common, info = _resolve(scientific)
     predictions = _assess(image, plant_id, confidence, reading, is_leaf, scientific)
+    ask_plant = second_opinion.should_ask(local)
+    if ask_plant or second_opinion.should_ask_health(predictions):
+        verdict = second_opinion.consult(image, local)
+        if ask_plant:
+            scientific, confidence, source = second_opinion.decide(local, verdict)
+            if (scientific, confidence) != (local.scientific, local.confidence):
+                plant_id, common, info = _resolve(scientific)
+                predictions = _assess(image, plant_id, confidence, reading, is_leaf, scientific)
+        predictions = second_opinion.decide_health(predictions, verdict)
 
     logger.info("view=%s %s (%.2f) via %s leafy=%.2f",
                 view, scientific, confidence, source, leafy)

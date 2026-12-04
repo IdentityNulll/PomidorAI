@@ -27,6 +27,8 @@ class HealthPrediction(BaseModel):
     whyItHappens: str = ""
     whatToDo: list[str] = []
     prevent: list[str] = []
+    # "claude" when Claude's second opinion decided this result.
+    checkedBy: str = ""
 
 
 class HealthResult(BaseModel):
