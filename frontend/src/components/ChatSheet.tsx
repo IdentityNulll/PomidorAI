@@ -1,7 +1,8 @@
-import { useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { X } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import { ChatPanel } from './ChatPanel';
+import { useOverlay } from '../hooks/useOverlay';
 
 export const SCAN_SUGGESTIONS = [
   uz.chatSuggestScan1,
@@ -20,18 +21,11 @@ export function ChatSheet({
   plantName: string;
   onClose: () => void;
 }) {
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    const previous = document.body.style.overflow;
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = previous;
-    };
-  }, [onClose]);
+  useOverlay(onClose);
 
-  return (
+  // A portal into <body>: nested inside another sheet's scrolling box, the
+  // wheel and touch scrolling would pass through to the page behind.
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -60,6 +54,7 @@ export function ChatSheet({
         intro={{ title: uz.chatAboutScan, text: uz.chatAboutScanHint }}
         suggestions={SCAN_SUGGESTIONS}
       />
-    </div>
+    </div>,
+    document.body,
   );
 }

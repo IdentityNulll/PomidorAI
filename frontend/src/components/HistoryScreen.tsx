@@ -6,7 +6,6 @@ import type { Scan } from "../types";
 import { Button, Card, PageTitle } from "./ui";
 import { HistoryRow } from "./HistoryRow";
 import { ConfirmDialog } from "./ConfirmDialog";
-import { ScanDetailSheet } from "./ScanDetailSheet";
 
 const PAGE_SIZE = 10;
 
@@ -15,16 +14,17 @@ type Pending = { kind: "one"; id: string } | { kind: "all" };
 export function HistoryScreen({
   reloadKey,
   onStartScan,
+  onOpen,
 }: {
   reloadKey: number;
   onStartScan: () => void;
+  onOpen: (scanId: string) => void;
 }) {
   const [scans, setScans] = useState<Scan[]>([]);
   const [cursor, setCursor] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const [openId, setOpenId] = useState<string | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
 
   const load = useCallback(async () => {
@@ -131,7 +131,7 @@ export function HistoryScreen({
           <li key={scan.id}>
             <HistoryRow
               scan={scan}
-              onOpen={() => setOpenId(scan.id)}
+              onOpen={() => onOpen(scan.id)}
               onDelete={() => setPending({ kind: "one", id: scan.id })}
             />
           </li>
@@ -162,9 +162,6 @@ export function HistoryScreen({
         {uz.historyClearAll}
       </Button>
 
-      {openId && (
-        <ScanDetailSheet scanId={openId} onClose={() => setOpenId(null)} />
-      )}
 
       {pending && (
         <ConfirmDialog

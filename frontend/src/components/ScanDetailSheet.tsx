@@ -1,44 +1,36 @@
-import { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { Loader2, MessageCircle, X } from 'lucide-react';
 import { uz } from '../i18n/uz';
-import { getScan, scanImageUrl } from '../lib/api';
-import type { ScanDetail } from '../types';
+import { scanImageUrl } from '../lib/api';
+import { useOverlay } from '../hooks/useOverlay';
+import { useScan } from '../hooks/useScan';
 import { ResultView } from './ResultView';
 import { ChatSheet } from './ChatSheet';
 import { Button } from './ui';
 
+/**
+ * A saved scan, full screen over the history list. Rendered into <body>
+ * (a portal), not inside the list: a fixed sheet nested in a scrolling box
+ * passes its scrolling through to that box.
+ */
 export function ScanDetailSheet({
   scanId,
+  chatOpen,
   onClose,
+  onOpenChat,
+  onCloseChat,
 }: {
   scanId: string;
+  chatOpen: boolean;
   onClose: () => void;
+  onOpenChat: () => void;
+  onCloseChat: () => void;
 }) {
-  const [scan, setScan] = useState<ScanDetail | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [chatting, setChatting] = useState(false);
+  const { scan, error } = useScan(scanId);
+  // With the chat on top, Escape belongs to the chat.
+  useOverlay(onClose, !chatOpen);
 
-  useEffect(() => {
-    let active = true;
-    getScan(scanId)
-      .then((result) => active && setScan(result))
-      .catch((cause: Error) => active && setError(cause.message));
-    return () => {
-      active = false;
-    };
-  }, [scanId]);
-
-  useEffect(() => {
-    const onKey = (event: KeyboardEvent) => event.key === 'Escape' && onClose();
-    document.addEventListener('keydown', onKey);
-    document.body.style.overflow = 'hidden';
-    return () => {
-      document.removeEventListener('keydown', onKey);
-      document.body.style.overflow = '';
-    };
-  }, [onClose]);
-
-  return (
+  return createPortal(
     <div
       role="dialog"
       aria-modal="true"
@@ -52,14 +44,14 @@ export function ScanDetailSheet({
         <button
           onClick={onClose}
           aria-label={uz.close}
-          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-ink-500 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-leaf-500/40 dark:text-ink-300 dark:hover:bg-night-700"
+          className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl text-ink-500 transition-colors hover:bg-ink-100 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-tomato-400/50 dark:text-ink-300 dark:hover:bg-night-700"
         >
           <X className="h-5 w-5" aria-hidden="true" />
         </button>
       </header>
 
       <div
-        className="flex-1 overflow-y-auto px-4 py-4"
+        className="flex-1 overflow-y-auto overscroll-contain px-4 py-4"
         style={{ paddingBottom: 'calc(1rem + env(safe-area-inset-bottom))' }}
       >
         <div className="mx-auto w-full max-w-xl">
@@ -82,22 +74,24 @@ export function ScanDetailSheet({
                   variant="accent"
                   block
                   icon={<MessageCircle className="h-5 w-5" />}
-                  onClick={() => setChatting(true)}
+                  onClick={onOpenChat}
                 >
                   {uz.chatOpen}
                 </Button>
               }
             />
           )}
-          {scan && chatting && (
-            <ChatSheet
-              scanId={scan.id}
-              plantName={scan.plant.commonName || scan.plant.scientificName}
-              onClose={() => setChatting(false)}
-            />
-          )}
         </div>
       </div>
-    </div>
+
+      {chatOpen && (
+        <ChatSheet
+          scanId={scanId}
+          plantName={scan ? scan.plant.commonName || scan.plant.scientificName : ''}
+          onClose={onCloseChat}
+        />
+      )}
+    </div>,
+    document.body,
   );
 }

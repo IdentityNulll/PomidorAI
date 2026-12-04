@@ -1,38 +1,35 @@
 import { useEffect, useRef, useState } from 'react';
-import { Camera, MessageCircle, RotateCcw, Trash2, WifiOff } from 'lucide-react';
+import { Camera, RotateCcw, Trash2, WifiOff } from 'lucide-react';
 import { uz } from '../i18n/uz';
 import { analyzeImage } from '../lib/api';
 import { ImageError, prepareImage } from '../lib/image';
 import type { ScanDetail } from '../types';
-import { ResultView } from './ResultView';
 import { ScanningOverlay } from './ScanningOverlay';
 import { Button, Card } from './ui';
 import { AskCard, HomeHero, RecentScans } from './HomeHero';
-import { ChatSheet } from './ChatSheet';
-import { ScanDetailSheet } from './ScanDetailSheet';
 
-type Phase = 'idle' | 'ready' | 'analyzing' | 'done' | 'error';
+type Phase = 'idle' | 'ready' | 'analyzing' | 'error';
 
 export function ScanScreen({
   online,
   reloadKey,
-  onSaved,
+  onResult,
   onOpenChat,
   onOpenHistory,
+  onOpenScan,
 }: {
   online: boolean;
   reloadKey: number;
-  onSaved: () => void;
+  /** The scan is saved; the app moves to its result page. */
+  onResult: (scan: ScanDetail) => void;
   onOpenChat: () => void;
   onOpenHistory: () => void;
+  onOpenScan: (scanId: string) => void;
 }) {
   const [phase, setPhase] = useState<Phase>('idle');
   const [preview, setPreview] = useState<string | null>(null);
   const [blob, setBlob] = useState<Blob | null>(null);
-  const [scan, setScan] = useState<ScanDetail | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [chatting, setChatting] = useState(false);
-  const [openScan, setOpenScan] = useState<string | null>(null);
 
   const cameraInput = useRef<HTMLInputElement>(null);
   const galleryInput = useRef<HTMLInputElement>(null);
@@ -47,7 +44,6 @@ export function ScanScreen({
     setPhase('idle');
     setPreview(null);
     setBlob(null);
-    setScan(null);
     setError(null);
   };
 
@@ -58,8 +54,7 @@ export function ScanScreen({
       const prepared = await prepareImage(file);
       setBlob(prepared);
       setPreview(URL.createObjectURL(prepared));
-      setScan(null);
-      setPhase('ready');
+        setPhase('ready');
     } catch (cause) {
       setBlob(null);
       setPreview(null);
@@ -73,45 +68,12 @@ export function ScanScreen({
     setError(null);
     try {
       const result = await analyzeImage(image);
-      setScan(result);
-      setPhase('done');
-      onSaved();
+      onResult(result);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : uz.errorAnalysisFailed);
       setPhase('error');
     }
   };
-
-  if (phase === 'done' && scan) {
-    return (
-      <div className="space-y-4">
-        <ResultView
-          scan={scan}
-          imageUrl={preview ?? undefined}
-          actions={
-            <Button
-              variant="accent"
-              block
-              icon={<MessageCircle className="h-5 w-5" />}
-              onClick={() => setChatting(true)}
-            >
-              {uz.chatOpen}
-            </Button>
-          }
-        />
-        <Button variant="secondary" block icon={<Camera className="h-5 w-5" />} onClick={reset}>
-          {uz.resultNewScan}
-        </Button>
-        {chatting && (
-          <ChatSheet
-            scanId={scan.id}
-            plantName={scan.plant.commonName || scan.plant.scientificName}
-            onClose={() => setChatting(false)}
-          />
-        )}
-      </div>
-    );
-  }
 
   return (
     <div className="space-y-4">
@@ -210,11 +172,10 @@ export function ScanScreen({
 
       {!preview && (
         <>
-          <RecentScans reloadKey={reloadKey} onOpen={setOpenScan} onSeeAll={onOpenHistory} />
+          <RecentScans reloadKey={reloadKey} onOpen={onOpenScan} onSeeAll={onOpenHistory} />
           <AskCard onOpen={onOpenChat} />
         </>
       )}
-      {openScan && <ScanDetailSheet scanId={openScan} onClose={() => setOpenScan(null)} />}
     </div>
   );
 }

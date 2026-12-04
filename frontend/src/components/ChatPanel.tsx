@@ -95,7 +95,7 @@ export function ChatPanel({
 
   return (
     <div className="flex min-h-0 flex-1 flex-col">
-      <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto px-4 py-4" aria-live="polite">
+      <div ref={scroller} className="flex-1 space-y-3 overflow-y-auto overscroll-contain px-4 py-4" aria-live="polite">
         <div className="mx-auto w-full max-w-2xl space-y-3">
           <div className="rounded-[28px] bg-leaf-800 p-5 text-paper shadow-lift dark:bg-leaf-900">
             <h2 className="text-2xl font-semibold leading-tight">{intro.title}</h2>
